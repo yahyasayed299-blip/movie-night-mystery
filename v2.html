@@ -184,7 +184,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
 .scr{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:680px){.scr{grid-template-columns:minmax(0,1fr)}.sc-wrap{max-width:340px;margin-inline:auto;width:100%}}
 .sc-wrap{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.6)}
-canvas.foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
+canvas.foil{position:absolute;inset:0;z-index:2;width:100%;height:100%;touch-action:none;cursor:none}
 .pcol{display:grid;gap:14px}
 @media(max-width:680px){.pcol{max-width:340px;margin-inline:auto;width:100%}}
 .plotbox{background:var(--card);border-radius:14px;padding:14px 16px;opacity:0;transform:translateY(10px);transition:.5s .15s}
@@ -246,8 +246,40 @@ canvas.foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;c
 .rec b{color:var(--gold)}
 .empty{background:var(--card);border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
 </style>
+<style>
+.mp.gold{box-shadow:0 0 0 3px #f3c843,0 0 26px rgba(243,200,67,.75)}
+.mp{position:relative}
+.lgb{position:absolute;top:2.5cqw;inset-inline-end:2.5cqw;z-index:1;background:linear-gradient(135deg,#fff1a8,#f3c843 45%,#b8860b);color:#3a2600;font:400 4.2cqw/1 Anton,Lalezar,sans-serif;letter-spacing:.3cqw;padding:1.6cqw 2.6cqw;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.sc-wrap.gold{animation:gglow 1.6s ease-in-out infinite}
+@keyframes gglow{50%{box-shadow:0 0 0 4px #f3c843,0 0 50px rgba(243,200,67,.9)}}
+.item.legend{background:linear-gradient(135deg,#3a2a08,var(--card) 55%);box-shadow:0 0 0 2px #b8860b,0 10px 24px rgba(0,0,0,.3)}
+.tag.gold{background:linear-gradient(135deg,#fff1a8,#f3c843 45%,#b8860b);color:#3a2600}
+.legbox{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:14px;display:grid;gap:10px;box-shadow:0 0 0 2px rgba(243,200,67,.35)}
+.legbox .lt{font:400 21px Lalezar,Anton,sans-serif;color:var(--gold);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.legbox .lt small{font:600 14px Cairo,sans-serif;color:var(--muted)}
+.segs{display:flex;gap:6px}
+.segs i{flex:1;height:16px;border-radius:99px;background:var(--paper);overflow:hidden;position:relative}
+.segs i.on{background:linear-gradient(90deg,#f3c843,#ffdf7a);box-shadow:0 0 10px rgba(243,200,67,.7)}
+.segs b{flex:0 0 auto;font-size:20px;line-height:16px;filter:grayscale(1) opacity(.5)}
+.segs b.on{filter:none}
+.bar{height:10px;border-radius:99px;background:var(--paper);overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--velvet),#e0531c);border-radius:99px;transition:width .6s}
+.bl{font-size:14px;color:var(--muted)}
+.throw{position:fixed;left:0;top:0;z-index:60;pointer-events:none;font-size:40px;line-height:1;will-change:transform;animation:tfly .62s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes tfly{from{transform:translate(var(--sx),var(--sy)) rotate(0) scale(.6)}to{transform:translate(var(--ex),var(--ey)) rotate(var(--r)) scale(1.15)}}
+.splat{position:fixed;z-index:59;pointer-events:none;width:110px;height:110px;margin:-55px 0 0 -55px;animation:splat 2.4s ease-out forwards}
+@keyframes splat{0%{transform:scale(.2) rotate(var(--r));opacity:1}12%{transform:scale(1.05) rotate(var(--r))}75%{opacity:.95}100%{transform:scale(1) translateY(40px) rotate(var(--r));opacity:0}}
+.rose{position:fixed;top:-60px;z-index:60;pointer-events:none;font-size:34px;animation:rose var(--d) linear forwards}
+@keyframes rose{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-140%);z-index:70;background:linear-gradient(135deg,#fff1a8,#f3c843 45%,#b8860b);color:#3a2600;font:400 22px Lalezar,Anton,sans-serif;padding:12px 22px;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.3,1.4,.5,1);text-align:center;max-width:90vw}
+.toast.on{transform:translate(-50%,0)}
+.toast small{display:block;font:700 15px Cairo,sans-serif}
+.gcorn{width:13px;height:13px;border-radius:2px;z-index:58}
+@media (prefers-reduced-motion:reduce){.throw,.rose,.splat,.gcorn{display:none}}
+</style>
 <section id="sProfile" class="hidden">
   <div class="ph"><h2 id="pTitle"></h2><div class="stats"><span><b id="stAll">0</b> <span id="stAllL"></span></span><span><b id="stSeen">0</b> <span id="stSeenL"></span></span><span><b id="stPts">0</b> <span id="stPtsL"></span></span></div></div>
+  <div class="legbox" id="legBox"></div>
   <div class="fl" id="filters"></div>
   <div class="list" id="list"></div>
 </section>
@@ -289,18 +321,21 @@ const M={
  horror:[["Get Out","",2017,7.8,"Jordan Peele","Daniel Kaluuya, Allison Williams"],["The Conjuring","",2013,7.5,"James Wan","Vera Farmiga, Patrick Wilson"],["Hereditary","",2018,7.3,"Ari Aster","Toni Collette, Alex Wolff"],["A Quiet Place","",2018,7.5,"John Krasinski","Emily Blunt, John Krasinski"],["The Shining","",1980,8.4,"Stanley Kubrick","Jack Nicholson, Shelley Duvall"],["The Others","",2001,7.6,"Alejandro Amenábar","Nicole Kidman"],["The Blue Elephant","الفيل الأزرق",2014,0,"مروان حامد","كريم عبد العزيز، خالد الصاوي، نيللي كريم"],["122","122",2019,0,"ياسر الياسري","أحمد داود، طارق لطفي"]],
  adventure:[["Raiders of the Lost Ark","",1981,8.4,"Steven Spielberg","Harrison Ford, Karen Allen"],["Jurassic Park","",1993,8.2,"Steven Spielberg","Sam Neill, Laura Dern, Jeff Goldblum"],["Pirates of the Caribbean: The Curse of the Black Pearl","",2003,8.1,"Gore Verbinski","Johnny Depp, Orlando Bloom, Keira Knightley"],["Life of Pi","",2012,7.9,"Ang Lee","Suraj Sharma"],["Back to the Future","",1985,8.5,"Robert Zemeckis","Michael J. Fox, Christopher Lloyd"],["Into the Wild","",2007,8.1,"Sean Penn","Emile Hirsch"],["Kira & El Gin","كيرة والجن",2022,0,"مروان حامد","كريم عبد العزيز، أحمد عز"]],
  racing:[["Ford v Ferrari","",2019,8.1,"James Mangold","Matt Damon, Christian Bale"],["Rush","",2013,8.1,"Ron Howard","Chris Hemsworth, Daniel Brühl"],["Baby Driver","",2017,7.5,"Edgar Wright","Ansel Elgort, Lily James"],["Days of Thunder","",1990,6.0,"Tony Scott","Tom Cruise, Nicole Kidman"],["Fast Five","",2011,7.3,"Justin Lin","Vin Diesel, Paul Walker"],["Senna","",2010,8.5,"Asif Kapadia","Ayrton Senna"]],
- mafia:[["The Godfather","",1972,9.2,"Francis Ford Coppola","Marlon Brando, Al Pacino"],["Goodfellas","",1990,8.7,"Martin Scorsese","Robert De Niro, Ray Liotta, Joe Pesci"],["The Departed","",2006,8.5,"Martin Scorsese","Leonardo DiCaprio, Matt Damon"],["Scarface","",1983,8.3,"Brian De Palma","Al Pacino, Michelle Pfeiffer"],["Casino","",1995,8.2,"Martin Scorsese","Robert De Niro, Sharon Stone"],["Donnie Brasco","",1997,7.7,"Mike Newell","Johnny Depp, Al Pacino"],["El Gezira","الجزيرة",2007,0,"شريف عرفة","أحمد السقا، هند صبري"],["Ibrahim Labyad","إبراهيم الأبيض",2009,0,"مروان حامد","أحمد السقا، هند صبري، محمود عبد العزيز"],["Land of Fear","أرض الخوف",2000,0,"داود عبد السيد","أحمد زكي"]],
- drama:[["The Shawshank Redemption","",1994,9.3,"Frank Darabont","Tim Robbins, Morgan Freeman"],["Forrest Gump","",1994,8.8,"Robert Zemeckis","Tom Hanks, Robin Wright"],["Whiplash","",2014,8.5,"Damien Chazelle","Miles Teller, J.K. Simmons"],["The Green Mile","",1999,8.6,"Frank Darabont","Tom Hanks, Michael Clarke Duncan"],["Good Will Hunting","",1997,8.3,"Gus Van Sant","Matt Damon, Robin Williams"],["The Pursuit of Happyness","",2006,8.0,"Gabriele Muccino","Will Smith, Jaden Smith"],["El Kit Kat","الكيت كات",1991,0,"داود عبد السيد","محمود عبد العزيز"],["The Yacoubian Building","عمارة يعقوبيان",2006,0,"مروان حامد","عادل إمام، نور الشريف، يسرا"],["Cairo Station","باب الحديد",1958,0,"يوسف شاهين","يوسف شاهين، هند رستم، فريد شوقي"]],
- fantasia:[["The Lord of the Rings: The Fellowship of the Ring","",2001,8.9,"Peter Jackson","Elijah Wood, Ian McKellen"],["Harry Potter and the Sorcerer's Stone","",2001,7.6,"Chris Columbus","Daniel Radcliffe, Emma Watson, Rupert Grint"],["Pan's Labyrinth","",2006,8.2,"Guillermo del Toro","Ivana Baquero, Sergi López"],["The Princess Bride","",1987,8.0,"Rob Reiner","Cary Elwes, Robin Wright"],["Big Fish","",2003,8.0,"Tim Burton","Ewan McGregor, Albert Finney"],["Stardust","",2007,7.6,"Matthew Vaughn","Charlie Cox, Claire Danes"],["The Third World War","الحرب العالمية الثالثة",2014,0,"أحمد الجندي","أحمد فهمي، شيكو، هشام ماجد"]],
- comedy:[["Superbad","",2007,7.6,"Greg Mottola","Jonah Hill, Michael Cera"],["The Hangover","",2009,7.7,"Todd Phillips","Bradley Cooper, Ed Helms, Zach Galifianakis"],["The Grand Budapest Hotel","",2014,8.1,"Wes Anderson","Ralph Fiennes, Tony Revolori"],["Home Alone","",1990,7.7,"Chris Columbus","Macaulay Culkin, Joe Pesci"],["Groundhog Day","",1993,8.0,"Harold Ramis","Bill Murray, Andie MacDowell"],["Mrs. Doubtfire","",1993,7.1,"Chris Columbus","Robin Williams, Sally Field"],["Saidi in the American University","صعيدي في الجامعة الأمريكية",1998,0,"سعيد حامد","محمد هنيدي، منى زكي"],["El-Limby","اللمبي",2002,0,"وائل إحسان","محمد سعد"],["Terrorism and Kebab","الإرهاب والكباب",1992,0,"شريف عرفة","عادل إمام، يسرا"],["El Nazer","الناظر",2000,0,"شريف عرفة","علاء ولي الدين، أحمد حلمي"],["Asal Eswed","عسل إسود",2010,0,"خالد مرعي","أحمد حلمي"]],
- scifi:[["Inception","",2010,8.8,"Christopher Nolan","Leonardo DiCaprio, Joseph Gordon-Levitt"],["Interstellar","",2014,8.7,"Christopher Nolan","Matthew McConaughey, Anne Hathaway"],["The Matrix","",1999,8.7,"Lana Wachowski, Lilly Wachowski","Keanu Reeves, Laurence Fishburne"],["Arrival","",2016,7.9,"Denis Villeneuve","Amy Adams, Jeremy Renner"],["Blade Runner 2049","",2017,8.0,"Denis Villeneuve","Ryan Gosling, Harrison Ford"],["Dune","",2021,8.0,"Denis Villeneuve","Timothée Chalamet, Zendaya"]],
+ mafia:[["Goodfellas","",1990,8.7,"Martin Scorsese","Robert De Niro, Ray Liotta, Joe Pesci"],["The Departed","",2006,8.5,"Martin Scorsese","Leonardo DiCaprio, Matt Damon"],["Scarface","",1983,8.3,"Brian De Palma","Al Pacino, Michelle Pfeiffer"],["Casino","",1995,8.2,"Martin Scorsese","Robert De Niro, Sharon Stone"],["Donnie Brasco","",1997,7.7,"Mike Newell","Johnny Depp, Al Pacino"],["El Gezira","الجزيرة",2007,0,"شريف عرفة","أحمد السقا، هند صبري"],["Ibrahim Labyad","إبراهيم الأبيض",2009,0,"مروان حامد","أحمد السقا، هند صبري، محمود عبد العزيز"],["Land of Fear","أرض الخوف",2000,0,"داود عبد السيد","أحمد زكي"]],
+ drama:[["Whiplash","",2014,8.5,"Damien Chazelle","Miles Teller, J.K. Simmons"],["The Green Mile","",1999,8.6,"Frank Darabont","Tom Hanks, Michael Clarke Duncan"],["Good Will Hunting","",1997,8.3,"Gus Van Sant","Matt Damon, Robin Williams"],["The Pursuit of Happyness","",2006,8.0,"Gabriele Muccino","Will Smith, Jaden Smith"],["The Yacoubian Building","عمارة يعقوبيان",2006,0,"مروان حامد","عادل إمام، نور الشريف، يسرا"]],
+ fantasia:[["Harry Potter and the Sorcerer's Stone","",2001,7.6,"Chris Columbus","Daniel Radcliffe, Emma Watson, Rupert Grint"],["Pan's Labyrinth","",2006,8.2,"Guillermo del Toro","Ivana Baquero, Sergi López"],["The Princess Bride","",1987,8.0,"Rob Reiner","Cary Elwes, Robin Wright"],["Big Fish","",2003,8.0,"Tim Burton","Ewan McGregor, Albert Finney"],["Stardust","",2007,7.6,"Matthew Vaughn","Charlie Cox, Claire Danes"],["The Third World War","الحرب العالمية الثالثة",2014,0,"أحمد الجندي","أحمد فهمي، شيكو، هشام ماجد"]],
+ comedy:[["Superbad","",2007,7.6,"Greg Mottola","Jonah Hill, Michael Cera"],["The Hangover","",2009,7.7,"Todd Phillips","Bradley Cooper, Ed Helms, Zach Galifianakis"],["The Grand Budapest Hotel","",2014,8.1,"Wes Anderson","Ralph Fiennes, Tony Revolori"],["Home Alone","",1990,7.7,"Chris Columbus","Macaulay Culkin, Joe Pesci"],["Groundhog Day","",1993,8.0,"Harold Ramis","Bill Murray, Andie MacDowell"],["Mrs. Doubtfire","",1993,7.1,"Chris Columbus","Robin Williams, Sally Field"],["Saidi in the American University","صعيدي في الجامعة الأمريكية",1998,0,"سعيد حامد","محمد هنيدي، منى زكي"],["El-Limby","اللمبي",2002,0,"وائل إحسان","محمد سعد"],["El Nazer","الناظر",2000,0,"شريف عرفة","علاء ولي الدين، أحمد حلمي"],["Asal Eswed","عسل إسود",2010,0,"خالد مرعي","أحمد حلمي"]],
+ scifi:[["Inception","",2010,8.8,"Christopher Nolan","Leonardo DiCaprio, Joseph Gordon-Levitt"],["The Matrix","",1999,8.7,"Lana Wachowski, Lilly Wachowski","Keanu Reeves, Laurence Fishburne"],["Arrival","",2016,7.9,"Denis Villeneuve","Amy Adams, Jeremy Renner"],["Blade Runner 2049","",2017,8.0,"Denis Villeneuve","Ryan Gosling, Harrison Ford"],["Dune","",2021,8.0,"Denis Villeneuve","Timothée Chalamet, Zendaya"]],
  thriller:[["Se7en","",1995,8.6,"David Fincher","Brad Pitt, Morgan Freeman"],["Gone Girl","",2014,8.1,"David Fincher","Ben Affleck, Rosamund Pike"],["Prisoners","",2013,8.1,"Denis Villeneuve","Hugh Jackman, Jake Gyllenhaal"],["Shutter Island","",2010,8.2,"Martin Scorsese","Leonardo DiCaprio, Mark Ruffalo"],["Nightcrawler","",2014,7.8,"Dan Gilroy","Jake Gyllenhaal, Rene Russo"],["The Silence of the Lambs","",1991,8.6,"Jonathan Demme","Jodie Foster, Anthony Hopkins"],["Diamond Dust","تراب الماس",2018,0,"مروان حامد","آسر ياسين، منة شلبي"]],
- animation:[["Spirited Away","",2001,8.6,"Hayao Miyazaki","Rumi Hiiragi, Miyu Irino"],["Toy Story","",1995,8.3,"John Lasseter","Tom Hanks, Tim Allen"],["Up","",2009,8.3,"Pete Docter","Ed Asner, Jordan Nagai"],["Coco","",2017,8.4,"Lee Unkrich","Anthony Gonzalez, Gael García Bernal"],["Spider-Man: Into the Spider-Verse","",2018,8.4,"Bob Persichetti, Peter Ramsey, Rodney Rothman","Shameik Moore, Hailee Steinfeld"],["WALL·E","",2008,8.4,"Andrew Stanton","Ben Burtt, Elissa Knight"],["The Knight and the Princess","الفارس والأميرة",2019,0,"بشير الديك","محمد هنيدي، دنيا سمير غانم"]],
+ animation:[["Toy Story","",1995,8.3,"John Lasseter","Tom Hanks, Tim Allen"],["Up","",2009,8.3,"Pete Docter","Ed Asner, Jordan Nagai"],["Coco","",2017,8.4,"Lee Unkrich","Anthony Gonzalez, Gael García Bernal"],["Spider-Man: Into the Spider-Verse","",2018,8.4,"Bob Persichetti, Peter Ramsey, Rodney Rothman","Shameik Moore, Hailee Steinfeld"],["WALL·E","",2008,8.4,"Andrew Stanton","Ben Burtt, Elissa Knight"],["The Knight and the Princess","الفارس والأميرة",2019,0,"بشير الديك","محمد هنيدي، دنيا سمير غانم"]],
  mystery:[["Knives Out","",2019,7.9,"Rian Johnson","Daniel Craig, Ana de Armas"],["Memento","",2000,8.4,"Christopher Nolan","Guy Pearce, Carrie-Anne Moss"],["The Prestige","",2006,8.5,"Christopher Nolan","Christian Bale, Hugh Jackman"],["Zodiac","",2007,7.7,"David Fincher","Jake Gyllenhaal, Robert Downey Jr."],["Murder on the Orient Express","",2017,6.5,"Kenneth Branagh","Kenneth Branagh, Johnny Depp"],["The Sixth Sense","",1999,8.2,"M. Night Shyamalan","Bruce Willis, Haley Joel Osment"]],
  war:[["Saving Private Ryan","",1998,8.6,"Steven Spielberg","Tom Hanks, Matt Damon"],["1917","",2019,8.2,"Sam Mendes","George MacKay, Dean-Charles Chapman"],["Dunkirk","",2017,7.8,"Christopher Nolan","Fionn Whitehead, Tom Hardy"],["Hacksaw Ridge","",2016,8.1,"Mel Gibson","Andrew Garfield"],["Inglourious Basterds","",2009,8.4,"Quentin Tarantino","Brad Pitt, Christoph Waltz"],["Black Hawk Down","",2001,7.7,"Ridley Scott","Josh Hartnett, Ewan McGregor"],["The Passage","الممر",2019,0,"شريف عرفة","أحمد عز، إياد نصار"]],
  musical:[["La La Land","",2016,8.0,"Damien Chazelle","Ryan Gosling, Emma Stone"],["The Greatest Showman","",2017,7.5,"Michael Gracey","Hugh Jackman, Zac Efron"],["Bohemian Rhapsody","",2018,7.9,"Bryan Singer","Rami Malek"],["A Star Is Born","",2018,7.6,"Bradley Cooper","Lady Gaga, Bradley Cooper"],["Mamma Mia!","",2008,6.5,"Phyllida Lloyd","Meryl Streep, Amanda Seyfried"],["Grease","",1978,7.2,"Randal Kleiser","John Travolta, Olivia Newton-John"],["My Father Is Up the Tree","أبي فوق الشجرة",1969,0,"حسين كمال","عبد الحليم حافظ، نادية لطفي"],["Ghazal El Banat","غزل البنات",1949,0,"أنور وجدي","ليلى مراد، نجيب الريحاني، أنور وجدي"]],
- superhero:[["The Dark Knight","",2008,9.0,"Christopher Nolan","Christian Bale, Heath Ledger"],["Avengers: Endgame","",2019,8.4,"Anthony Russo, Joe Russo","Robert Downey Jr., Chris Evans"],["Logan","",2017,8.1,"James Mangold","Hugh Jackman, Patrick Stewart"],["Spider-Man: No Way Home","",2021,8.2,"Jon Watts","Tom Holland, Zendaya"],["Black Panther","",2018,7.3,"Ryan Coogler","Chadwick Boseman, Michael B. Jordan"],["Guardians of the Galaxy","",2014,8.0,"James Gunn","Chris Pratt, Zoe Saldana"]]
+ superhero:[["Avengers: Endgame","",2019,8.4,"Anthony Russo, Joe Russo","Robert Downey Jr., Chris Evans"],["Logan","",2017,8.1,"James Mangold","Hugh Jackman, Patrick Stewart"],["Spider-Man: No Way Home","",2021,8.2,"Jon Watts","Tom Holland, Zendaya"],["Black Panther","",2018,7.3,"Ryan Coogler","Chadwick Boseman, Michael B. Jordan"],["Guardians of the Galaxy","",2014,8.0,"James Gunn","Chris Pratt, Zoe Saldana"]]
 };
+/* أفلام أسطورية: بتطلع بس في التذكرة الذهبية أو كمكافأة كل 3 أفلام */
+const LEG=[["mafia",["The Godfather","",1972,9.2,"Francis Ford Coppola","Marlon Brando, Al Pacino"]],["drama",["The Shawshank Redemption","",1994,9.3,"Frank Darabont","Tim Robbins, Morgan Freeman"]],["drama",["Forrest Gump","",1994,8.8,"Robert Zemeckis","Tom Hanks, Robin Wright"]],["drama",["El Kit Kat","الكيت كات",1991,0,"داود عبد السيد","محمود عبد العزيز"]],["drama",["Cairo Station","باب الحديد",1958,0,"يوسف شاهين","يوسف شاهين، هند رستم، فريد شوقي"]],["fantasia",["The Lord of the Rings: The Fellowship of the Ring","",2001,8.9,"Peter Jackson","Elijah Wood, Ian McKellen"]],["comedy",["Terrorism and Kebab","الإرهاب والكباب",1992,0,"شريف عرفة","عادل إمام، يسرا"]],["scifi",["Interstellar","",2014,8.7,"Christopher Nolan","Matthew McConaughey, Anne Hathaway"]],["animation",["Spirited Away","",2001,8.6,"Hayao Miyazaki","Rumi Hiiragi, Miyu Irino"]],["superhero",["The Dark Knight","",2008,9.0,"Christopher Nolan","Christian Bale, Heath Ledger"]],["mafia",["Pulp Fiction","",1994,8.9,"Quentin Tarantino","John Travolta, Uma Thurman, Samuel L. Jackson"]],["thriller",["Parasite","",2019,8.5,"Bong Joon Ho","Song Kang-ho, Choi Woo-shik"]],["drama",["12 Angry Men","",1957,9.0,"Sidney Lumet","Henry Fonda, Lee J. Cobb"]],["drama",["Casablanca","",1942,8.5,"Michael Curtiz","Humphrey Bogart, Ingrid Bergman"]],["war",["Schindler's List","",1993,9.0,"Steven Spielberg","Liam Neeson, Ben Kingsley, Ralph Fiennes"]],["action",["Seven Samurai","",1954,8.6,"Akira Kurosawa","Toshiro Mifune, Takashi Shimura"]],["drama",["The Land","الأرض",1970,0,"يوسف شاهين","محمود المليجي، عزت العلايلي، نجوى إبراهيم"]],["mystery",["The Night of Counting the Years","المومياء",1969,0,"شادي عبد السلام","أحمد مرعي، نادية لطفي"]]];
+const GOLD_P=.05,LEG_EVERY=3;
 const T={
  ar:{explain:"سهرة سينما بس الفيلم مستخبي! اكتب اسمك، اختار نوع الفيلم أو سيبها للحظ، واكشط التذكرة عشان تكتشف فيلم الليلة بالبوستر والتقييمات والإعلان. كل فيلم بيتحفظ في البروفايل بتاعك، ولما تشوفه قولنا رأيك ونرشحلك اللي بعده.",
   steps:["١. اكتب اسمك","٢. اختار النوع","٣. اكشط التذكرة","٤. قول رأيك"],ph:"اكتب اسمك",go:"ادخل السينما",need:"اكتب اسمك الأول",pick:"هتتفرج على إيه الليلة؟",
@@ -309,7 +344,7 @@ const T={
   trailer:"الإعلان على يوتيوب",imdb:"صفحته على IMDb",watched:"شفته",take:"إيه رأيك فيه؟",noteph:"اكتب رأيك (اختياري)",save:"حفظ الرأي",edit:"تعديل",view:"رأيك:",
   rec:"عجبك؟ جرّب كمان:",addRec:"ضيفه للبروفايل",recAdded:"ضفت الترشيح للبروفايل",approx:"تقريبي",demo:"تقييم IMDb تقريبي لحد ما يتحط مفتاح OMDb.",
   wait:"بنجهز الفيلم...",sOn:"الصوت شغال",sOff:"الصوت مقفول",lang:"English",scratchBtn:"اكشط",fbAr:"مفيش أفلام عربي في النوع ده لسه، فجبنالك من نوع قريب.",
-  v:{love:"تحفة",good:"حلو",ok:"عادي",bad:"مش عاجبني"},story:"القصة",more:"اقرأ أكتر",less:"أقل",nameHint:"اكتب اسمك على التذكرة",foil1:"اكشط هنا",foil2:"فيلمك مستخبي تحت",gL:"النوع",dL:"إخراج",wL:"تأليف",pL:"إنتاج",sL:"بطولة"},
+  v:{love:"تحفة",good:"حلو",ok:"عادي",bad:"مش عاجبني"},story:"القصة",more:"اقرأ أكتر",less:"أقل",nameHint:"اكتب اسمك على التذكرة",goldHit:"✨ تذكرة ذهبية! فيلم أسطوري ✨",legTag:"أسطوري",legNext:n=>n===1?"فاضلك فيلم واحد وتفتح فيلم أسطوري 🏆":n===2?"فاضلك فيلمين وتفتح فيلم أسطوري 🏆":"فاضلك "+n+" أفلام وتفتح فيلم أسطوري 🏆",legSeen:(w,n)=>"شفت "+w+" من "+n+" — فاضلك "+(n-w),legGot:"🏆 فتحت فيلم أسطوري!",legDone:"🏆 فتحت كل الأفلام الأسطورية",legCount:n=>"أفلام أسطورية: "+n,foil1:"اكشط هنا",foil2:"فيلمك مستخبي تحت",gL:"النوع",dL:"إخراج",wL:"تأليف",pL:"إنتاج",sL:"بطولة"},
  en:{explain:"Movie night, but the film is a secret! Enter your name, pick a genre or leave it to luck, and scratch the ticket to reveal tonight's movie with its poster, ratings and trailer. Every film is saved to your profile — mark it watched, share your take, and get your next pick.",
   steps:["1. Your name","2. Pick a genre","3. Scratch the ticket","4. Rate it"],ph:"Your name",go:"Enter the cinema",need:"Type your name first",pick:"What are we watching tonight?",
   seg:["All","Arabic","Foreign"],rand:"Random",randSub:"Leave it to luck — any genre",scratch:"Scratch the ticket!",added:"Added to your profile",again:"Scratch again",seeP:"Profile",
@@ -317,7 +352,7 @@ const T={
   trailer:"Trailer on YouTube",imdb:"IMDb page",watched:"Watched it",take:"What did you think?",noteph:"Your review (optional)",save:"Save",edit:"Edit",view:"Your take:",
   rec:"Liked it? Try:",addRec:"Add to profile",recAdded:"Recommendation added to your profile",approx:"approx.",demo:"IMDb ratings are approximate until an OMDb key is added.",
   wait:"Rolling the film...",sOn:"Sound on",sOff:"Sound off",lang:"عربي",scratchBtn:"Scratch",fbAr:"No Arabic films in this genre yet, so here's one from a close genre.",
-  v:{love:"Masterpiece",good:"Good",ok:"Okay",bad:"Didn't like it"},story:"Story",more:"Read more",less:"Show less",nameHint:"Name on the ticket",foil1:"SCRATCH HERE",foil2:"your movie is hiding",gL:"genre",dL:"directed by",wL:"written by",pL:"produced by",sL:"starring"}
+  v:{love:"Masterpiece",good:"Good",ok:"Okay",bad:"Didn't like it"},story:"Story",more:"Read more",less:"Show less",nameHint:"Name on the ticket",goldHit:"✨ GOLDEN TICKET! A legendary movie ✨",legTag:"Legendary",legNext:n=>n+" more movie"+(n>1?"s":"")+" to unlock a legendary one 🏆",legSeen:(w,n)=>"Watched "+w+" of "+n+" — "+(n-w)+" to go",legGot:"🏆 Legendary movie unlocked!",legDone:"🏆 You unlocked every legendary movie",legCount:n=>"Legendary movies: "+n,foil1:"SCRATCH HERE",foil2:"your movie is hiding",gL:"genre",dL:"directed by",wL:"written by",pL:"produced by",sL:"starring"}
 };
 const LIKED=["love","good"];
 const $=id=>document.getElementById(id);
@@ -391,7 +426,7 @@ $("snd").onclick=()=>{mem.sound=!mem.sound;save();if(!mem.sound)scratchStop();el
 if(!mem.dev){mem.dev=Math.random().toString(36).slice(2,10);save()}
 function stats(p){const fs=p.films,w=fs.filter(f=>f.watched).length,r=fs.filter(f=>f.verdict).length,cnt={};
  for(const f of fs)cnt[f.genre]=(cnt[f.genre]||0)+1;const fav=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
- return{scratched:fs.length,watched:w,reviews:r,loved:fs.filter(f=>f.verdict==="love").length,favGenre:fav?G[fav].en:"",lastFilm:fs[0]?fs[0].title:"",films:fs.slice().reverse().map(f=>(f.ar?f.ar+" / ":"")+f.title+" ("+f.year+")").join(" • "),points:fs.length+w*3+r*2}}
+ return{scratched:fs.length,watched:w,reviews:r,loved:fs.filter(f=>f.verdict==="love").length,favGenre:fav?G[fav].en:"",lastFilm:fs[0]?fs[0].title:"",films:fs.slice().reverse().map(f=>(f.legend?"🏆 ":"")+(f.ar?f.ar+" / ":"")+f.title+" ("+f.year+")").join(" • "),points:fs.length+w*3+r*2}}
 function sync(action,f){if(!SHEET_URL||!mem.cur)return;const V=T.ar.v;
  const body={id:mem.dev+":"+mem.cur,name:mem.cur,stats:stats(me()),action,film:f?(f.ar?f.ar+" / ":"")+f.title+" ("+f.year+")":"",genre:f?G[f.genre].en:"",verdict:f&&f.verdict?V[f.verdict]:"",note:f&&f.note||""};
  try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
@@ -504,7 +539,7 @@ function posterHTML(f){const ar=isAr(f)&&mem.ui==="ar",L=ar?T.ar:T.en,title=ar?f
  const row=(l,v)=>v?`<div><span>${l}</span>${esc(v)}</div>`:"";
  const stars=String(f.stars||"").split(/[,،]\s*/).filter(Boolean).map(esc).join(ar?" · ":"&nbsp;&nbsp;");
  const sub=ar?`<div class="en2">${esc(f.title)}</div>`:(f.ar?`<div class="en2" dir="rtl">${esc(f.ar)}</div>`:"");
- return `<div class="mp" dir="${ar?"rtl":"ltr"}"><div class="mpi"><div class="art">${img}</div><h3 class="ttl ${sz}">${esc(title)}<span class="yr">${f.year}</span></h3>${sub}
+ return `<div class="mp${f.legend?" gold":""}" dir="${ar?"rtl":"ltr"}">${f.legend?`<span class="lgb">🏆 LEGENDARY</span>`:""}<div class="mpi"><div class="art">${img}</div><h3 class="ttl ${sz}">${esc(title)}<span class="yr">${f.year}</span></h3>${sub}
   <div class="cr">${row(L.gL,gt)}${row(L.dL,f.dir)}${row(L.wL,f.writer)}${row(L.pL,f.prod)}</div><div class="st"><span>${L.sL}</span>${stars}</div></div></div>`}
 document.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName==="IMG"&&im.dataset.fb){const f=me()&&me().films.find(x=>x.id===im.dataset.fb);if(f){f.img=null;save();im.outerHTML=art(f)}}},true);
 
@@ -522,18 +557,21 @@ function renderPlot(f){const L=t(),txt=(mem.ui==="ar"&&f.plotAr)?f.plotAr:f.plot
  if(long)$("moreBtn").onclick=e=>{const p=pb.querySelector("p");const c=p.classList.toggle("clamp");e.target.textContent=c?L.more:L.less}}
 function hint(k){$("hint").dataset.k=k;$("hint").textContent=t()[k]}
 async function pick(genre){show("sScratch");hint("wait");cur=null;$("info").classList.remove("on");$("info").innerHTML="";$("plotbox").classList.remove("on");$("plotbox").innerHTML="";$("scw").innerHTML=`<div class="wait">${t().wait}</div>`;
- const {g,m,fb}=choose(genre);const f=await details(g,m);me().films.unshift(f);save();cur=f;sync("كشط فيلم",f);
+ const lp=legPool(),gold=lp.length&&Math.random()<GOLD_P;let g,m,fb=false;
+ if(gold){const x=lp[Math.floor(Math.random()*lp.length)];g=x[0];m=x[1]}else({g,m,fb}=choose(genre));
+ const f=await details(g,m);if(gold)f.legend=true;me().films.unshift(f);save();cur=f;sync(gold?"تذكرة ذهبية ✨":"كشط فيلم",f);
+ $("scw").classList.toggle("gold",!!gold);
  $("scw").innerHTML=posterHTML(f)+`<canvas class="foil" id="foil" tabindex="0" aria-label="${t().foil1}"></canvas>`;
  hint("scratch");if(fb&&mem.fl==="ar"){$("hint").textContent=t().fbAr}
  try{await document.fonts.ready}catch(e){}
- foil(()=>{hint("added");renderInfo(f);$("info").classList.add("on");$("plotbox").classList.add("on");celebrate();burst()})}
-function foil(done){const cv=$("foil"),r=$("scw").getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),L=t();
+ foil(()=>{hint(gold?"goldHit":"added");renderInfo(f);$("info").classList.add("on");$("plotbox").classList.add("on");if(gold)goldParty();else{celebrate();burst()}},gold)}
+function foil(done,gold){const cv=$("foil"),r=$("scw").getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),L=t();
  cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
- const gr=x.createLinearGradient(0,0,r.width,r.height);gr.addColorStop(0,"#b9bec4");gr.addColorStop(.45,"#f1f3f5");gr.addColorStop(.55,"#dfe3e7");gr.addColorStop(1,"#9aa0a7");x.fillStyle=gr;x.fillRect(0,0,r.width,r.height);
+ const gr=x.createLinearGradient(0,0,r.width,r.height);if(gold){gr.addColorStop(0,"#b8860b");gr.addColorStop(.45,"#fff1a8");gr.addColorStop(.55,"#f3c843");gr.addColorStop(1,"#9a6b00")}else{gr.addColorStop(0,"#b9bec4");gr.addColorStop(.45,"#f1f3f5");gr.addColorStop(.55,"#dfe3e7");gr.addColorStop(1,"#9aa0a7")}x.fillStyle=gr;x.fillRect(0,0,r.width,r.height);
  x.fillStyle="rgba(0,0,0,.05)";for(let i=-r.height;i<r.width;i+=16)x.fillRect(i,0,5,r.height);
  x.save();x.translate(r.width/2,r.height/2);x.fillStyle="#8e1028";x.font=`${Math.round(r.width/7)}px Anton, Lalezar, sans-serif`;x.textAlign="center";x.fillText("?",0,-r.width/5);
- x.fillStyle="#5d636a";x.font=`${Math.round(r.width/9)}px ${mem.ui==="ar"?"Lalezar":"Anton"}, sans-serif`;x.fillText(L.foil1,0,10);x.font=`600 ${Math.round(r.width/20)}px Cairo, sans-serif`;x.fillText(L.foil2,0,r.width/9);
- x.font=`${Math.round(r.width/16)}px Anton, sans-serif`;x.fillStyle="#8e1028";x.fillText("ADMIT ONE",0,r.height/2-24);x.restore();
+ x.fillStyle=gold?"#5a3c00":"#5d636a";x.font=`${Math.round(r.width/9)}px ${mem.ui==="ar"?"Lalezar":"Anton"}, sans-serif`;x.fillText(L.foil1,0,10);x.font=`600 ${Math.round(r.width/20)}px Cairo, sans-serif`;x.fillText(L.foil2,0,r.width/9);
+ x.font=`${Math.round(r.width/16)}px Anton, sans-serif`;x.fillStyle="#8e1028";x.fillText(gold?"✦ GOLDEN TICKET ✦":"ADMIT ONE",0,r.height/2-24);x.restore();
  x.globalCompositeOperation="destination-out";x.fillStyle="#000";x.strokeStyle="#000";x.lineCap="round";x.lineJoin="round";x.lineWidth=Math.max(40,r.width/7);
  let down=false,last=null,lt=0,finished=false,moves=0;
  const coin=document.createElement("div");coin.className="coin";coin.innerHTML=`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#b8860b"/><circle cx="30" cy="30" r="25" fill="#f3c843"/><circle cx="30" cy="30" r="19" fill="none" stroke="#c9971c" stroke-width="2"/><path d="M30 17l3.8 7.8 8.6 1.2-6.2 6 1.5 8.5-7.7-4-7.7 4 1.5-8.5-6.2-6 8.6-1.2z" fill="#d9a520"/><path d="M12 22a20 20 0 0 1 14-12" stroke="#fff6c9" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></svg>`;$("scw").appendChild(coin);
@@ -554,16 +592,46 @@ function burst(elm,count){if(matchMedia("(prefers-reduced-motion: reduce)").matc
   el.innerHTML=`<svg viewBox="0 0 28 24"><g fill="#fff4d6"><circle cx="9" cy="12" r="7"/><circle cx="17" cy="9" r="7"/><circle cx="19" cy="16" r="6"/><circle cx="12" cy="17" r="5"/></g><circle cx="15" cy="12" r="3" fill="#ffcf4d"/></svg>`;
   document.body.appendChild(el);setTimeout(()=>el.remove(),1700)}}
 
+/* ---------- أسطوري + طماطم وورد ---------- */
+const legPool=()=>{const all=LEG.filter(x=>!owned(x[1][0]));const l=all.filter(x=>okLang(x[1]));return l.length?l:all};
+function chime(){const a=ac();if(!a)return;const n=a.currentTime;[1318.5,1568,2093,2637,3136].forEach((fq,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=fq;const d=n+i*.09;g.gain.setValueAtTime(.0001,d);g.gain.exponentialRampToValueAtTime(.12,d+.01);g.gain.exponentialRampToValueAtTime(.0001,d+1.2);o.connect(g);out(a,g,true);o.start(d);o.stop(d+1.25)})}
+function splatSnd(at){const a=ac();if(!a)return;const n=a.currentTime+(at||0),s=a.createBufferSource();s.buffer=noiseBuf(a,.25);const f=a.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(1400,n);f.frequency.exponentialRampToValueAtTime(180,n+.18);const g=a.createGain();g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.7,n+.008);g.gain.exponentialRampToValueAtTime(.0001,n+.22);s.connect(f).connect(g).connect(a.destination);s.start(n);s.stop(n+.25);
+ const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(160,n);o.frequency.exponentialRampToValueAtTime(55,n+.12);og.gain.setValueAtTime(.4,n);og.gain.exponentialRampToValueAtTime(.0001,n+.14);o.connect(og).connect(a.destination);o.start(n);o.stop(n+.15)}
+function boo(){const a=ac();if(!a)return;const n=a.currentTime;for(let v=0;v<5;v++){const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type="sawtooth";const b=110+Math.random()*90;o.frequency.setValueAtTime(b*1.15,n);o.frequency.linearRampToValueAtTime(b*.8,n+1.1);f.type="lowpass";f.frequency.value=700;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.05,n+.15);g.gain.exponentialRampToValueAtTime(.0001,n+1.3);o.connect(f).connect(g);out(a,g,true);o.start(n+v*.04);o.stop(n+1.4)}}
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SPLAT=`<svg viewBox="0 0 100 100"><path d="M50 14c6 0 7 12 13 13s12-9 17-4-4 12 0 17 15 2 15 9-12 6-13 12 9 13 4 17-12-3-17 1-3 15-11 15-6-12-12-13-13 9-17 4 3-12-1-17-15-2-15-10 12-6 12-12-8-12-3-17 11 3 16-1 3-17 9-17z" fill="#d92a1c"/><circle cx="12" cy="20" r="5" fill="#d92a1c"/><circle cx="88" cy="84" r="6" fill="#d92a1c"/><circle cx="84" cy="14" r="3.5" fill="#d92a1c"/><circle cx="44" cy="40" r="9" fill="#f0503e" opacity=".8"/><path d="M47 40l4-6 3 6-3 2z" fill="#2f8a2f"/></svg>`;
+function tomatoes(n){boo();if(RM())return;const W=innerWidth,H=innerHeight;for(let i=0;i<n;i++){const d=i*110+Math.random()*80;setTimeout(()=>{const ex=W*(.12+Math.random()*.76),ey=H*(.12+Math.random()*.6),fromL=Math.random()<.5;
+  const tm=document.createElement("div");tm.className="throw";tm.textContent="🍅";tm.style.setProperty("--sx",(fromL?-60:W+20)+"px");tm.style.setProperty("--sy",(H*.7+Math.random()*H*.3)+"px");tm.style.setProperty("--ex",ex-20+"px");tm.style.setProperty("--ey",ey-20+"px");tm.style.setProperty("--r",(Math.random()*540-270)+"deg");document.body.appendChild(tm);
+  setTimeout(()=>{tm.remove();splatSnd();const sp=document.createElement("div");sp.className="splat";sp.innerHTML=SPLAT;sp.style.left=ex+"px";sp.style.top=ey+"px";sp.style.setProperty("--r",(Math.random()*360)+"deg");document.body.appendChild(sp);setTimeout(()=>sp.remove(),2500)},600)},d)}}
+function roses(n){chime();applause(.45);if(RM())return;for(let i=0;i<n;i++){const r=document.createElement("div");r.className="rose";r.textContent=Math.random()<.8?"🌹":"💐";r.style.left=(Math.random()*96)+"vw";r.style.setProperty("--dx",(Math.random()*160-80)+"px");r.style.setProperty("--r",(Math.random()*720-360)+"deg");r.style.setProperty("--d",(2.2+Math.random()*1.8)+"s");r.style.animationDelay=(Math.random()*1.4)+"s";document.body.appendChild(r);setTimeout(()=>r.remove(),5600)}}
+function reactTo(v){if(v==="bad")tomatoes(7);else if(v==="ok")tomatoes(2);else if(v==="good")roses(14);else if(v==="love"){roses(30);fanfare()}}
+function goldParty(){celebrate();fanfare();chime();burst();if(RM())return;const cs=["#f3c843","#fff1a8","#b8860b","#ffdf7a"];const b=$("scw").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/3;
+ for(let i=0;i<60;i++){const el=document.createElement("div");el.className="gcorn corn";const a=Math.random()*Math.PI*2,d=140+Math.random()*260;el.style.left=cx+"px";el.style.top=cy+"px";el.style.background=cs[i%4];el.style.setProperty("--dx",Math.cos(a)*d+"px");el.style.setProperty("--dy",Math.sin(a)*d-90+"px");el.style.setProperty("--r",(Math.random()*720-360)+"deg");el.style.animationDelay=(Math.random()*.3)+"s";document.body.appendChild(el);setTimeout(()=>el.remove(),1900)}}
+let toastT=0;function toast(h,sub){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.innerHTML=esc(h)+(sub?`<small>${esc(sub)}</small>`:"");requestAnimationFrame(()=>el.classList.add("on"));clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),4200)}
+let unlocking=false;
+async function checkUnlock(){const p=me();if(unlocking||!p)return;const w=p.films.filter(f=>f.watched).length;p.legGiven=p.legGiven||0;
+ if(Math.floor(w/LEG_EVERY)<=p.legGiven)return;const lp=legPool();if(!lp.length)return;unlocking=true;
+ try{p.legGiven++;save();const x=lp[Math.floor(Math.random()*lp.length)];const f=await details(x[0],x[1]);f.legend=true;f.unlocked=true;p.films.unshift(f);save();sync("فتح فيلم أسطوري 🏆",f);
+  const ar=isAr(f)&&mem.ui==="ar";toast(t().legGot,(ar?f.ar:f.title)+" ("+f.year+")");celebrate();fanfare();chime();renderProfile();
+  const el=document.querySelector(`[data-id="${f.id}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})}finally{unlocking=false}
+ checkUnlock()}
+function renderLeg(){const p=me(),L=t(),w=p.films.filter(f=>f.watched).length,n=p.films.length,legs=p.films.filter(f=>f.legend).length,left=legPool().length;
+ const k=w%LEG_EVERY,need=LEG_EVERY-k;
+ const segs=Array.from({length:LEG_EVERY},(_,i)=>`<i class="${i<k?"on":""}"></i>`).join("")+`<b class="${k===0&&w>0&&!left?"on":""}">🏆</b>`;
+ $("legBox").innerHTML=`<div class="lt"><span>${left?L.legNext(need):L.legDone}</span><small>${L.legCount(legs)}</small></div>${left?`<div class="segs" aria-hidden="true">${segs}</div>`:""}
+  <div class="bl">${L.legSeen(w,n)}</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${w}"><span style="width:${n?Math.round(w/n*100):0}%"></span></div>`}
+
 /* ---------- البروفايل ---------- */
 function recommend(f){for(const g of[f.genre,...G[f.genre].sim]){const pool=M[g].filter(m=>!owned(m[0])&&(isAr(f)?true:!m[1]||mem.fl!=="en"));if(pool.length)return{g,m:pool[Math.floor(Math.random()*pool.length)]}}return null}
 function renderProfile(){const p=me(),L=t();$("pTitle").textContent=mem.ui==="ar"?L.prof+mem.cur:mem.cur+"'s profile";
  $("stAll").textContent=p.films.length;$("stSeen").textContent=p.films.filter(f=>f.watched).length;$("stAllL").textContent=L.nAll;$("stSeenL").textContent=L.nSeen;$("stPts").textContent=stats(p).points;$("stPtsL").textContent=L.nPts;
  $("filters").innerHTML=["all","todo","seen"].map((k,i)=>`<button class="chip" data-f="${k}" aria-pressed="${pfilter===k}">${L.fl[i]}</button>`).join("");
+ renderLeg();
  const films=p.films.filter(f=>pfilter==="all"||(pfilter==="seen"?f.watched:!f.watched));
  if(!films.length){$("list").innerHTML=`<div class="empty">${p.films.length?L.empty1:L.empty0}</div>`;return}
  $("list").innerHTML=films.map(f=>{const ar=isAr(f)&&mem.ui==="ar";const editing=f.watched&&(!f.verdict||f.editing);
-  return `<article class="item" data-id="${esc(f.id)}">${posterHTML(f)}<div>
-   <span class="tag">${esc(gname(f.genre))}</span><div class="ttl3" dir="${ar?"rtl":"ltr"}">${esc(shownTitle(f))}</div>
+  return `<article class="item${f.legend?" legend":""}" data-id="${esc(f.id)}">${posterHTML(f)}<div>
+   <span class="tag">${esc(gname(f.genre))}</span>${f.legend?` <span class="tag gold">🏆 ${L.legTag}</span>`:""}<div class="ttl3" dir="${ar?"rtl":"ltr"}">${esc(shownTitle(f))}</div>
    <div class="mini"><span>${f.year}</span><span>IMDb <b>${esc(f.imdb)}</b></span>${f.tmdb?`<span>TMDB <b>${esc(f.tmdb)}</b></span>`:""}</div>
    <div class="links"><a href="${yt(f)}" target="_blank" rel="noopener">${L.trailer}</a><a class="imdb" href="${imdbUrl(f)}" target="_blank" rel="noopener">IMDb</a></div>
    <label class="chk"><input type="checkbox" data-act="watch" ${f.watched?"checked":""}> ${L.watched}</label></div>
@@ -579,11 +647,11 @@ function recHtml(f){if(!LIKED.includes(f.verdict))return"";const L=t();
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){pfilter=b.dataset.f;renderProfile()}});
 const byEl=el=>me().films.find(f=>f.id===el.closest("[data-id]").dataset.id);
 $("list").addEventListener("input",e=>{if(e.target.dataset.act==="note"){byEl(e.target).note=e.target.value}});
-$("list").addEventListener("change",e=>{if(e.target.dataset.act==="watch"){const f=byEl(e.target);f.watched=e.target.checked;if(!f.watched){f.verdict=null;f.rec=null;f.editing=false}else pop();save();sync(f.watched?"شاف فيلم":"شال علامة شفته",f);renderProfile()}});
+$("list").addEventListener("change",e=>{if(e.target.dataset.act==="watch"){const f=byEl(e.target);f.watched=e.target.checked;if(!f.watched){f.verdict=null;f.rec=null;f.editing=false}else pop();save();sync(f.watched?"شاف فيلم":"شال علامة شفته",f);renderProfile();if(f.watched)checkUnlock()}});
 $("list").addEventListener("click",async e=>{const b=e.target.closest("button[data-act]");if(!b)return;const f=byEl(b),a=b.dataset.act;
  if(a==="v"){f.draft=b.dataset.v;renderProfile()}
  if(a==="edit"){f.editing=true;f.draft=f.verdict;renderProfile()}
- if(a==="save"){f.verdict=f.draft||f.verdict||"ok";f.editing=false;delete f.draft;save();sync("قال رأيه",f);if(LIKED.includes(f.verdict))fanfare();renderProfile()}
+ if(a==="save"){f.verdict=f.draft||f.verdict||"ok";f.editing=false;delete f.draft;save();sync("قال رأيه",f);reactTo(f.verdict);renderProfile()}
  if(a==="addrec"&&f.rec){const m=M[f.rec.g].find(x=>x[0]===f.rec.t);if(!m)return;b.disabled=true;const nf=await details(f.rec.g,m);me().films.unshift(nf);save();sync("ضاف ترشيح",nf);pop();renderProfile()}});
 
 /* ---------- البداية ---------- */
