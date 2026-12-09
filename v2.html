@@ -89,7 +89,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
 .explain{color:var(--ink);max-width:56ch;margin:14px auto 0;font-size:17px}
 .steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
 .steps span{background:rgba(255,255,255,.07);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600}
-.startrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;align-items:center;margin-top:26px}
+.startrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;align-items:center;margin-top:84px}
+.namehint{position:absolute;inset-inline-start:22px;top:-78px;display:flex;align-items:flex-start;gap:4px;pointer-events:none;z-index:3;animation:nh 1.4s ease-in-out infinite;transition:opacity .35s}
+.namehint span{font:400 24px/1 Lalezar,Anton,sans-serif;color:#ffcf4d;white-space:nowrap;text-shadow:0 0 6px rgba(255,207,77,.85),0 0 18px rgba(255,140,0,.55)}
+.namehint svg{width:64px;height:84px;overflow:visible;margin-top:8px;filter:drop-shadow(0 0 5px rgba(255,207,77,.9))}
+.namehint .bulbs-path{stroke-dasharray:0 9;animation:chase .6s linear infinite}
+[dir=ltr] .namehint svg{transform:scaleX(-1)}
+.namehint.hide{opacity:0;animation:none}
+@keyframes nh{50%{transform:translateY(7px)}}
+@keyframes chase{to{stroke-dashoffset:-9}}
+@media(max-width:600px){.startrow{margin-top:26px}.startrow .tk{margin-top:76px}.namehint{inset-inline-start:40px}.namehint span{font-size:21px}}
 @media(max-width:600px){.startrow{grid-template-columns:minmax(0,1fr)}.startrow .bucket{width:110px;margin:0 auto;order:-1}}
 .tk{display:grid;grid-template-columns:minmax(0,1fr) 150px;background:#fff4d6;color:#5c0a1a;border-radius:14px;position:relative;filter:drop-shadow(0 16px 28px rgba(0,0,0,.55));transform:rotate(-1.2deg);transition:transform .3s}
 .tk:hover,.tk:focus-within{transform:rotate(0)}
@@ -122,6 +131,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
   </div>
   <div class="startrow">
     <div><form class="tk" id="nameForm">
+      <div class="namehint" id="nameHint" aria-hidden="true"><span id="nhText"></span><svg viewBox="0 0 64 84"><path class="bulbs-path" d="M6 10 C 40 6, 60 30, 40 72" fill="none" stroke="#ffcf4d" stroke-width="5" stroke-linecap="round"/><path d="M28 60 L40 74 L52 58" fill="none" stroke="#ffcf4d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="tk-main"><div class="tk-top"><span>MOVIE NIGHT MYSTERY</span><span>SCREEN 7</span></div>
         <label class="tk-lbl" for="nameIn">NAME · الاسم</label><input id="nameIn" maxlength="30" autocomplete="nickname">
         <div class="tk-meta"><div><small>DATE</small><b id="tkDate"></b></div><div><small>TIME</small><b>21:00</b></div><div><small>ROW</small><b id="tkRow"></b></div><div><small>SEAT</small><b id="tkSeat"></b></div></div></div>
@@ -299,7 +309,7 @@ const T={
   trailer:"الإعلان على يوتيوب",imdb:"صفحته على IMDb",watched:"شفته",take:"إيه رأيك فيه؟",noteph:"اكتب رأيك (اختياري)",save:"حفظ الرأي",edit:"تعديل",view:"رأيك:",
   rec:"عجبك؟ جرّب كمان:",addRec:"ضيفه للبروفايل",recAdded:"ضفت الترشيح للبروفايل",approx:"تقريبي",demo:"تقييم IMDb تقريبي لحد ما يتحط مفتاح OMDb.",
   wait:"بنجهز الفيلم...",sOn:"الصوت شغال",sOff:"الصوت مقفول",lang:"English",scratchBtn:"اكشط",fbAr:"مفيش أفلام عربي في النوع ده لسه، فجبنالك من نوع قريب.",
-  v:{love:"تحفة",good:"حلو",ok:"عادي",bad:"مش عاجبني"},story:"القصة",more:"اقرأ أكتر",less:"أقل",foil1:"اكشط هنا",foil2:"فيلمك مستخبي تحت",gL:"النوع",dL:"إخراج",wL:"تأليف",pL:"إنتاج",sL:"بطولة"},
+  v:{love:"تحفة",good:"حلو",ok:"عادي",bad:"مش عاجبني"},story:"القصة",more:"اقرأ أكتر",less:"أقل",nameHint:"اكتب اسمك هنا",foil1:"اكشط هنا",foil2:"فيلمك مستخبي تحت",gL:"النوع",dL:"إخراج",wL:"تأليف",pL:"إنتاج",sL:"بطولة"},
  en:{explain:"Movie night, but the film is a secret! Enter your name, pick a genre or leave it to luck, and scratch the ticket to reveal tonight's movie with its poster, ratings and trailer. Every film is saved to your profile — mark it watched, share your take, and get your next pick.",
   steps:["1. Your name","2. Pick a genre","3. Scratch the ticket","4. Rate it"],ph:"Your name",go:"Enter the cinema",need:"Type your name first",pick:"What are we watching tonight?",
   seg:["All","Arabic","Foreign"],rand:"Random",randSub:"Leave it to luck — any genre",scratch:"Scratch the ticket!",added:"Added to your profile",again:"Scratch again",seeP:"Profile",
@@ -307,7 +317,7 @@ const T={
   trailer:"Trailer on YouTube",imdb:"IMDb page",watched:"Watched it",take:"What did you think?",noteph:"Your review (optional)",save:"Save",edit:"Edit",view:"Your take:",
   rec:"Liked it? Try:",addRec:"Add to profile",recAdded:"Recommendation added to your profile",approx:"approx.",demo:"IMDb ratings are approximate until an OMDb key is added.",
   wait:"Rolling the film...",sOn:"Sound on",sOff:"Sound off",lang:"عربي",scratchBtn:"Scratch",fbAr:"No Arabic films in this genre yet, so here's one from a close genre.",
-  v:{love:"Masterpiece",good:"Good",ok:"Okay",bad:"Didn't like it"},story:"Story",more:"Read more",less:"Show less",foil1:"SCRATCH HERE",foil2:"your movie is hiding",gL:"genre",dL:"directed by",wL:"written by",pL:"produced by",sL:"starring"}
+  v:{love:"Masterpiece",good:"Good",ok:"Okay",bad:"Didn't like it"},story:"Story",more:"Read more",less:"Show less",nameHint:"Your name here",foil1:"SCRATCH HERE",foil2:"your movie is hiding",gL:"genre",dL:"directed by",wL:"written by",pL:"produced by",sL:"starring"}
 };
 const LIKED=["love","good"];
 const $=id=>document.getElementById(id);
@@ -367,7 +377,7 @@ function clack(){const a=ac();if(!a)return;const n=a.currentTime;
 function tick(v){const a=ac();if(!a)return;const n=a.currentTime,s=a.createBufferSource();s.buffer=noiseBuf(a,.03);const f=a.createBiquadFilter();f.type="highpass";f.frequency.value=3500;const g=a.createGain();g.gain.setValueAtTime(v||.35,n);g.gain.exponentialRampToValueAtTime(.001,n+.025);s.connect(f).connect(g).connect(a.destination);s.start(n);s.stop(n+.03)}
 function celebrate(){whistle(0);woo(.15);applause(.55);for(let i=0;i<10;i++)pop(.2+Math.random()*1.4)}
 /* ---------- لغة الواجهة ---------- */
-function applyUI(){const L=t();$("privacy").textContent=L.privacy;$("privacy").classList.toggle("hidden",!SHEET_URL);document.documentElement.lang=mem.ui;document.documentElement.dir=mem.ui==="ar"?"rtl":"ltr";
+function applyUI(){const L=t();$("nhText").textContent=L.nameHint;$("privacy").textContent=L.privacy;$("privacy").classList.toggle("hidden",!SHEET_URL);document.documentElement.lang=mem.ui;document.documentElement.dir=mem.ui==="ar"?"rtl":"ltr";
  $("explain").textContent=L.explain;$("steps").innerHTML=L.steps.map(s=>`<span>${s}</span>`).join("");$("nameIn").placeholder=L.ph;$("nameIn").setAttribute("aria-label",L.ph);$("goBtn").textContent=L.go;
  $("langBtn").textContent=L.lang;$("snd").textContent=mem.sound?L.sOn:L.sOff;$("snd").setAttribute("aria-pressed",mem.sound);$("toGenres").textContent=L.scratchBtn;$("toProfile").textContent=L.seeP;
  $("demo").textContent=L.demo;$("ghT").textContent=L.pick;$("hint").textContent=$("hint").dataset.k?L[$("hint").dataset.k]:"";
@@ -386,6 +396,8 @@ function sync(action,f){if(!SHEET_URL||!mem.cur)return;const V=T.ar.v;
  const body={id:mem.dev+":"+mem.cur,name:mem.cur,stats:stats(me()),action,film:f?(f.ar?f.ar+" / ":"")+f.title+" ("+f.year+")":"",genre:f?G[f.genre].en:"",verdict:f&&f.verdict?V[f.verdict]:"",note:f&&f.note||""};
  try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
 /* ---------- الاسم ---------- */
+{const nh=$("nameHint"),ni=$("nameIn");const up=()=>nh.classList.toggle("hide",document.activeElement===ni||!!ni.value.trim());
+ ni.addEventListener("focus",up);ni.addEventListener("blur",up);ni.addEventListener("input",up);setTimeout(up,0)}
 {const d=new Date();$("tkDate").textContent=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");$("tkRow").textContent="ABCDEFGHJK"[(Math.random()*10)|0];$("tkSeat").textContent=1+((Math.random()*24)|0);$("tkNo").textContent="No. "+String((Math.random()*1e6)|0).padStart(6,"0")}
 $("nameForm").addEventListener("submit",e=>{e.preventDefault();const n=$("nameIn").value.trim();if(!n){$("nameErr").textContent=t().need;return}
  mem.cur=n;mem.players[n]=mem.players[n]||{films:[]};save();$("who").textContent=n;sync("دخل السينما");applause();renderGrid();show("sGenres");setTimeout(()=>{burst(mp,16);for(let i=0;i<8;i++)pop(Math.random()*.8)},250)});
