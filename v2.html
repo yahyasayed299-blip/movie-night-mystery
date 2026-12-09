@@ -418,7 +418,7 @@ function applyUI(){const L=t();$("nhText").textContent=L.nameHint;$("privacy").t
  $("demo").textContent=L.demo;$("ghT").textContent=L.pick;$("hint").textContent=$("hint").dataset.k?L[$("hint").dataset.k]:"";
  if(screen==="sGenres")renderGrid();if(screen==="sProfile")renderProfile();if(screen==="sScratch"&&cur)renderInfo(cur)}
 function show(id){screen=id;for(const s of["sStart","sGenres","sScratch","sProfile"])$(s).classList.toggle("hidden",s!==id);
- for(const b of["who","toGenres","toProfile"])$(b).classList.toggle("hidden",id==="sStart");$("demo").classList.toggle("hidden",!!OMDB_KEY||id==="sStart");window.scrollTo(0,0)}
+ for(const b of["who","toGenres","toProfile"])$(b).classList.toggle("hidden",id==="sStart");$("demo").classList.add("hidden");window.scrollTo(0,0)}
 $("langBtn").onclick=()=>{mem.ui=mem.ui==="ar"?"en":"ar";save();applyUI()};
 $("snd").onclick=()=>{mem.sound=!mem.sound;save();if(!mem.sound)scratchStop();else pop();applyUI()};
 
@@ -547,7 +547,7 @@ document.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName==="IMG
 let cur=null;
 function renderInfo(f){const L=t(),ar=isAr(f)&&mem.ui==="ar";
  $("info").innerHTML=`<span class="tag">${esc(gname(f.genre))}</span><div class="it2" dir="${ar?"rtl":"ltr"}">${esc(shownTitle(f))}</div><div class="meta">${f.year} · ${esc(f.dir)}${f.ar?` · <span dir="ltr">${esc(f.title)}</span>`:""}</div>
- <div class="rates"><div class="rate"><small>IMDb${f.approx&&f.imdb!=="—"?" ("+L.approx+")":""}</small><strong>${esc(f.imdb)}${f.imdb!=="—"?" / 10":""}</strong></div>${f.tmdb?`<div class="rate"><small>TMDB</small><strong>${esc(f.tmdb)} / 10</strong></div>`:""}</div>
+ <div class="rates">${f.imdb!=="—"?`<div class="rate"><small>IMDb${f.approx?" ("+L.approx+")":""}</small><strong>${esc(f.imdb)} / 10</strong></div>`:""}${f.tmdb?`<div class="rate"><small>TMDB</small><strong>${esc(f.tmdb)} / 10</strong></div>`:""}</div>
  <div class="links"><a href="${yt(f)}" target="_blank" rel="noopener">${L.trailer}</a><a class="imdb" href="${imdbUrl(f)}" target="_blank" rel="noopener">${L.imdb}</a></div>
  <div class="after"><button class="btn" id="again">${L.again}</button><button class="ghost" id="seeP">${L.seeP}</button></div>`;
  renderPlot(f);$("again").onclick=()=>{renderGrid();show("sGenres")};$("seeP").onclick=()=>{renderProfile();show("sProfile")}}
@@ -632,7 +632,7 @@ function renderProfile(){const p=me(),L=t();$("pTitle").textContent=mem.ui==="ar
  $("list").innerHTML=films.map(f=>{const ar=isAr(f)&&mem.ui==="ar";const editing=f.watched&&(!f.verdict||f.editing);
   return `<article class="item${f.legend?" legend":""}" data-id="${esc(f.id)}">${posterHTML(f)}<div>
    <span class="tag">${esc(gname(f.genre))}</span>${f.legend?` <span class="tag gold">🏆 ${L.legTag}</span>`:""}<div class="ttl3" dir="${ar?"rtl":"ltr"}">${esc(shownTitle(f))}</div>
-   <div class="mini"><span>${f.year}</span><span>IMDb <b>${esc(f.imdb)}</b></span>${f.tmdb?`<span>TMDB <b>${esc(f.tmdb)}</b></span>`:""}</div>
+   <div class="mini"><span>${f.year}</span>${f.imdb!=="—"?`<span>IMDb <b>${esc(f.imdb)}</b></span>`:""}${f.tmdb?`<span>TMDB <b>${esc(f.tmdb)}</b></span>`:""}</div>
    <div class="links"><a href="${yt(f)}" target="_blank" rel="noopener">${L.trailer}</a><a class="imdb" href="${imdbUrl(f)}" target="_blank" rel="noopener">IMDb</a></div>
    <label class="chk"><input type="checkbox" data-act="watch" ${f.watched?"checked":""}> ${L.watched}</label></div>
    ${!f.watched?"":editing?`<div class="op"><div>${L.take}</div><div class="fl" style="margin:0">${Object.entries(L.v).map(([k,l])=>`<button class="chip" data-act="v" data-v="${k}" aria-pressed="${(f.draft||f.verdict)===k}">${l}</button>`).join("")}</div>
